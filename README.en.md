@@ -33,8 +33,10 @@ known limitations.
 - An Ada 2022-capable GNAT toolchain
 - OpenSSL and GNU Make
 
-Dependencies are locked in `alire/alire.lock`. TLS certificate verification
-is enabled and uses `SSL_CERT_FILE` or a known system CA bundle.
+Compatible dependency ranges are managed in `alire.toml` and resolved by
+Alire on each platform. The generated `alire/alire.lock` contains
+platform-specific information and is not tracked. TLS certificate
+verification is enabled and uses `SSL_CERT_FILE` or a known system CA bundle.
 
 ## Build
 

@@ -51,7 +51,8 @@ treating it as release-source metadata.
 - `alire.toml` says `licenses = "MIT"`.
 - LICENSE contains the complete MIT text and
   `Copyright (c) 2026 ReoShiozawa`.
-- Dependency changes are reflected in `alire/alire.lock`.
+- Dependency changes are reflected in `alire.toml` and resolved and verified
+  by CI.
 - Review [dependencies and licenses](dependencies.en.md).
 - Review linked-component obligations before distributing binaries.
 

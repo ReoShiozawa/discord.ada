@@ -32,8 +32,10 @@ Discord API v10のHTTP APIとGatewayを扱う、非公式のAda 2022クライア
 - Ada 2022対応GNAT
 - OpenSSLとGNU Make
 
-依存関係は`alire/alire.lock`で固定されています。TLS証明書検証は有効で、
-`SSL_CERT_FILE`またはOSの既知のCA bundleを使用します。
+依存関係の互換version範囲は`alire.toml`で管理され、各platform上でAlireが
+解決します。生成される`alire/alire.lock`はplatform依存情報を含むため、
+repositoryでは追跡しません。TLS証明書検証は有効で、`SSL_CERT_FILE`または
+OSの既知のCA bundleを使用します。
 
 ## ビルド
 

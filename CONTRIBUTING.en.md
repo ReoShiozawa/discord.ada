@@ -41,9 +41,9 @@ alr build --validation
 4. Run the build and tests above.
 5. Complete the pull request template and explain compatibility impact.
 
-Do not update `alire/alire.lock` unless dependencies changed. The `config/`,
-`obj/`, `lib/`, and `bin/` directories contain generated artifacts and
-must not be committed.
+Manage dependency version ranges in `alire.toml`. The generated
+`alire/alire.lock`, `config/`, `obj/`, `lib/`, and `bin/` paths must not be
+committed.
 
 ## Coding conventions
 

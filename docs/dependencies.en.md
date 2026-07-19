@@ -3,7 +3,9 @@
 [日本語](dependencies.md)
 
 Discord_Ada itself is MIT-licensed. Dependencies remain subject to their own
-licenses. `alire/alire.lock` is authoritative for exact versions.
+licenses. `alire.toml` is authoritative for compatible version ranges; Alire
+resolves exact versions on each platform. The generated `alire/alire.lock` is
+platform-specific and is not tracked.
 
 | Component | Purpose | License source |
 |---|---|---|
@@ -17,5 +19,5 @@ This repository does not replace third-party copyright or license terms.
 Binary distributors must review the licenses, notices, and source obligations
 of linked components.
 
-Dependency update pull requests must update both `alire.toml` and
-`alire/alire.lock` and disclose any license change.
+Dependency update pull requests must update `alire.toml`, verify the resolved
+set through the build and tests, and disclose any license change.

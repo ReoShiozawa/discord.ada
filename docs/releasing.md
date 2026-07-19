@@ -50,7 +50,7 @@ release versionをSemantic Versioningで決めます。最初の候補は`0.1.0`
 
 - `alire.toml`が`licenses = "MIT"`である
 - `LICENSE`がMIT全文と`Copyright (c) 2026 ReoShiozawa`を含む
-- dependency変更が`alire/alire.lock`へ反映されている
+- dependency変更が`alire.toml`へ反映され、CIで解決・検証されている
 - [依存関係とライセンス](dependencies.md)を確認する
 - binaryを配布する場合はlink対象のlicense/notice条件を別途確認する
 

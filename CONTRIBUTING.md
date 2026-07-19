@@ -40,9 +40,9 @@ alr build --validation
 4. 上記のbuildとtestを実行します。
 5. pull request templateを埋め、互換性への影響を明記します。
 
-依存関係を変更していない場合、`alire/alire.lock`を更新しないでください。
-`config/`、`obj/`、`lib/`、`bin/`は生成物であり、commit対象では
-ありません。
+依存関係のversion範囲は`alire.toml`で管理してください。
+`alire/alire.lock`、`config/`、`obj/`、`lib/`、`bin/`は生成物であり、
+commit対象ではありません。
 
 ## コーディング規約
 

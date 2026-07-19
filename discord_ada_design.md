@@ -103,9 +103,11 @@ Voice機能は別接続、UDP、暗号化、音声コーデックが必要にな
 
 ### 4.3 バージョン固定方針
 
-Alireの依存解決結果をロックファイルに保存し、CIとリリースで同じバージョンを使う。
+依存関係の互換version範囲を`alire.toml`で管理し、各platform上でAlireが
+解決する。生成されるlock fileはtoolchainなどのplatform依存情報を含むため、
+repositoryでは追跡しない。
 
-最新版を個別に強制せず、AWSとGNATCOLLの互換性が確認できる組み合わせを固定する。
+最新版を個別に強制せず、AWSとGNATCOLLの互換性が確認できる範囲を指定する。
 
 ---
 
