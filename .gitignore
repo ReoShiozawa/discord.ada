@@ -1,0 +1,29 @@
+/obj/
+/lib/
+/alire/*
+!/alire/alire.lock
+/config/
+/tests/obj/
+/tests/bin/
+/examples/obj/
+/examples/bin/
+.DS_Store
+
+# Local credentials and environment
+.env
+.env.*
+!.env.example
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local reports and temporary files
+/coverage/
+/reports/
+*.log
+*.tmp
+*.trace

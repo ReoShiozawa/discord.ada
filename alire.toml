@@ -1,0 +1,29 @@
+name = "discord_ada"
+description = "Ada 2022 client library for the Discord HTTP API and Gateway"
+long-description = """
+Discord_Ada is an unofficial Ada 2022 client library for Discord API v10.
+It provides typed REST operations, Gateway session management, reconnect and
+resume support, bounded event dispatch workers, and testable transport
+abstractions.
+"""
+version = "0.1.0-dev"
+
+authors = ["ReoShiozawa"]
+licenses = "MIT"
+tags = ["discord", "bot", "http", "websocket", "ada2022"]
+
+[[depends-on]]
+aws = "~25.2.0"
+
+[[depends-on]]
+gnatcoll = "~25.0.0"
+
+[[depends-on]]
+aunit = "~26.0.0"
+
+[gpr-set-externals]
+#  AWS 25.2.0 defaults to Debug when consumed as a dependency. Its Debug
+#  profile treats dependency warnings as errors and currently fails with
+#  supported GNAT 15+ compilers, so consumers must select its Release profile.
+PRJ_BUILD = "Release"
+SOCKET = "openssl"

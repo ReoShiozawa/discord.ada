@@ -1,0 +1,68 @@
+name: Bug report
+description: 再現可能な不具合を報告します / Report a reproducible defect
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ありがとうございます。脆弱性やToken漏えいはここへ書かず、
+        Securityタブから非公開で報告してください。
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: 使用したversion、tag、またはcommit hash
+      placeholder: 0.1.0-dev / abc1234
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux x86-64
+        - macOS aarch64
+        - macOS x86-64
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: toolchain
+    attributes:
+      label: Alire / GNAT / GPRbuild
+      placeholder: Alire 2.1.1, GNAT 15.3.1, GPRbuild 26.0.1
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 問題 / Problem
+      description: 期待した結果と実際の結果を記載してください。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現手順 / Reproduction
+      description: Tokenや個人情報を除いた最小コードとcommandを記載してください。
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs
+      description: Token、Authorization、interaction tokenを削除してください。
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 確認 / Checks
+      options:
+        - label: 既存issueと対応状況を確認しました。
+          required: true
+        - label: ログとコードから秘密情報を削除しました。
+          required: true
+        - label: セキュリティ脆弱性の公開報告ではありません。
+          required: true

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: alire-project/setup-alire@v6
+        with:
+          version: "2.1.1"
+          toolchain: "gnat_native=15.3.1 gprbuild=26.0.1"
+      - name: Validate metadata and license
+        run: |
+          ./scripts/check_docs.sh
+          alr show
+      - name: Build library (validation)
+        run: alr build --validation
+      - name: Build tests
+        run: alr exec -- gprbuild -P tests/discord_ada_tests.gpr
+      - name: Run tests
+        run: alr exec -- tests/bin/test_discord_ada
+      - name: Build examples
+        run: alr exec -- gprbuild -P examples/examples.gpr

@@ -1,0 +1,32 @@
+with "aunit";
+with "../discord_ada.gpr";
+with "../config/discord_ada_config.gpr";
+
+project Discord_Ada_Tests is
+   Linker_Switches := ();
+
+   case Discord_Ada_Config.Alire_Host_OS is
+      when "macos" =>
+         --  GNAT and the Homebrew OpenSSL external may both add the same
+         --  default RPATH. macOS 26 rejects duplicate LC_RPATH entries.
+         Linker_Switches := ("-nodefaultrpaths");
+      when others =>
+         null;
+   end case;
+
+   for Languages use ("Ada");
+   for Main use ("test_discord_ada.adb");
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatVa", "-g");
+   end Compiler;
+
+   package Linker is
+      for Default_Switches ("Ada") use Linker_Switches;
+   end Linker;
+end Discord_Ada_Tests;

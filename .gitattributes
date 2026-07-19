@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+*.adb linguist-language=Ada
+*.ads linguist-language=Ada
+*.gpr linguist-language=Ada
+*.md text diff=markdown
+*.yml text
+*.yaml text
