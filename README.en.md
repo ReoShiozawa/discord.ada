@@ -22,6 +22,11 @@ HTTP API and Gateway.
 - Gateway Hello, heartbeat/ACK, Identify, Ready, Resume, and reconnect handling
 - Bounded queues and worker pools for typed and Raw event dispatch
 - Per-handler exception isolation and a high-level `Discord.Client` API
+- Slash Command declarations, groups/subcommands, typed arguments, and a router
+- Immediate, ephemeral, deferred, and follow-up Interaction responses
+- Component/modal custom-ID routers with typed select values and text inputs
+- Autocomplete router and payload builders for buttons, Select Menus, and modal text inputs
+- Bounded LRU User/Guild/Channel cache updated from Gateway events
 
 See the [implementation status](docs/status.en.md) for current coverage and
 known limitations.
@@ -94,6 +99,30 @@ Message Create handler.
 To receive message content, request the `Message_Content` intent and enable it
 in the Discord Developer Portal when required. Requesting an unauthorized
 privileged intent causes the Gateway connection to close.
+
+## Slash Commands and Interactions
+
+Build command payloads with `Discord.Commands` and bulk-register them in a
+development guild with `Register_Guild`. Invoke `Router` from an
+`On_Interaction` handler.
+
+```ada
+Ping : Discord.Commands.Definition :=
+  Discord.Commands.Chat_Input_Command ("ping", "Reply with pong");
+Router : Discord.Commands.Router;
+
+Discord.Commands.Register (Router, "ping", Handle_Ping'Access);
+--  Inside On_Interaction:
+Handled := Discord.Commands.Dispatch (Router, API.all, Interaction);
+```
+
+`String_Argument_Of`, `Integer_Argument_Of`, and `Boolean_Argument_Of`
+distinguish `Argument_Missing`, `Argument_Invalid`, and `Argument_Present`.
+Use `Discord.Interactions.Reply_Invalid_Arguments` for an ephemeral invalid
+input response. For long work, call `Defer` first and `Edit_Original` later.
+Register custom IDs on `Component_Router` or `Modal_Router` and call their
+`Dispatch` operation. Use `Selected_Values` for components and
+`Text_Input_Of` for modal payloads.
 
 ## Test
 

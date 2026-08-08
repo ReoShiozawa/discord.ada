@@ -22,6 +22,11 @@ Discord API v10のHTTP APIとGatewayを扱う、非公式のAda 2022クライア
 - Hello、Heartbeat/ACK、Identify、Ready、Resume、再接続のGateway session
 - 有界キューとworker poolによる型付き・Rawイベント配送
 - ハンドラ例外の隔離と高レベル`Discord.Client` API
+- Slash Commandの宣言・group/subcommand・型付き引数とrouter
+- 即時・ephemeral・deferred・followup Interaction応答
+- component / modalのcustom ID routerとSelect値・text inputの型付き取得
+- autocomplete routerとbutton / Select Menu / modal text inputのpayload builder
+- Gateway eventから更新される上限付きLRU User / Guild / Channel cache
 
 実装済み範囲と制約は[対応状況](docs/status.md)を参照してください。
 
@@ -92,6 +97,30 @@ end Bot;
 Message本文を受け取る場合は`Message_Content` Intentを指定し、必要に応じて
 Discord Developer Portalでも有効化してください。privileged intentを無断で
 指定するとGatewayから切断されます。
+
+## Slash CommandとInteraction
+
+`Discord.Commands`でcommand payloadを構築し、`Register_Guild`で開発用Guildへ
+一括登録できます。`Router`は`On_Interaction` handlerから呼び出します。
+
+```ada
+Ping : Discord.Commands.Definition :=
+  Discord.Commands.Chat_Input_Command ("ping", "Reply with pong");
+Router : Discord.Commands.Router;
+
+Discord.Commands.Register (Router, "ping", Handle_Ping'Access);
+--  On_Interaction内:
+Handled := Discord.Commands.Dispatch (Router, API.all, Interaction);
+```
+
+handlerでは`String_Argument_Of`、`Integer_Argument_Of`、
+`Boolean_Argument_Of`が`Argument_Missing`、`Argument_Invalid`、
+`Argument_Present`を区別します。不正入力には
+`Discord.Interactions.Reply_Invalid_Arguments`でephemeral応答できます。
+時間のかかる処理では先に`Defer`し、`Edit_Original`で結果を編集してください。
+componentとmodalは、それぞれ`Component_Router`と`Modal_Router`へcustom IDを
+登録して`Dispatch`します。componentは`Selected_Values`、modalは`Text_Input_Of`で
+payloadを安全に取得できます。
 
 ## テスト
 

@@ -2,7 +2,7 @@
 
 [日本語](status.md)
 
-Last updated: 2026-07-19
+Last updated: 2026-07-21
 
 ## Maturity
 
@@ -23,6 +23,9 @@ and validate it with a dedicated Discord application before production use.
 | Gateway session | Hello, heartbeat/ACK, Identify, Ready, Resume, reconnect |
 | Dispatch | 256-event queue, 1–8 workers, typed/Raw handlers, isolation |
 | Client | Configure, Start, Run, Stop, handlers, REST accessor |
+| Resource cache | Thread-safe bounded LRU User/Guild/Channel cache with Client accessor |
+| Metrics | Read-only Gateway, Dispatch, and cache snapshot |
+| Commands / Interactions | Command definitions, groups, subcommands, autocomplete, button/select/modal builders, typed arguments, routing, response editing |
 | Tests | AUnit, HTTP/Gateway mocks, live Gateway Hello probe |
 
 ## Typed Gateway events
@@ -38,10 +41,12 @@ All other Dispatch events are available through the Raw handler.
 
 ## Missing or limited
 
-- High-level command options/groups, autocomplete, components, modals, router
+- Some Discord command option types, entity resolution, and high-level
+  component layout validation remain limited
 - Gateway compression
 - Sharding and Identify concurrency coordination
-- Resource caching
+- The cache covers Users, Guilds, and Channels only; Message caching, entity
+  resolution, and cache persistence are not implemented
 - Complete REST endpoint coverage, including audit log operations
 - Complete Discord object fields
 - Voice Gateway
@@ -67,5 +72,5 @@ stabilization.
 
 ## Next boundary
 
-The next milestone is the Phase 9 high-level Command/Interaction API, followed
-by caching, compression, sharding, and public API stabilization.
+The Phase 9 MVP is complete. Next is Phase 10: caching, Gateway compression,
+sharding, and Identify concurrency coordination.

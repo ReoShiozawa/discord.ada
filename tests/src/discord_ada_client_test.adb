@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
+with Discord.Cache;
 with Discord.Client;
 with Discord.Gateway.Dispatch;
 with Discord.Gateway.Intents;
@@ -9,6 +10,7 @@ with Discord.Models.Channels;
 with Discord.Models.Guilds;
 with Discord.Models.Interactions;
 with Discord.Models.Messages;
+with Discord.Models.Users;
 with Discord.REST;
 with Discord.Transport.HTTP.Mock;
 with Discord.Transport.WebSocket;
@@ -205,7 +207,7 @@ package body Discord_Ada_Client_Test is
       use AUnit.Assertions;
       use type Discord.Types.Snowflakes.Snowflake;
       use type Discord.Gateway.Intents.Intent_Set;
-      Bot   : Discord.Client.Client;
+      Bot   : aliased Discord.Client.Client;
       Ready : Boolean;
    begin
       Observed.Reset;
@@ -289,6 +291,33 @@ package body Discord_Ada_Client_Test is
       Assert
         (Observed.Error_Count = 1 and then Observed.Raw_Count = 6,
          "handler failure must be isolated without stopping dispatch");
+
+      declare
+         Cache : constant Discord.Client.Cache_Access :=
+           Discord.Client.Resource_Cache (Bot);
+         Snapshot : constant Discord.Client.Metrics_Snapshot :=
+           Discord.Client.Metrics (Bot);
+         Found : Boolean;
+         User  : Discord.Models.Users.User;
+         Guild : Discord.Models.Guilds.Guild;
+         Channel : Discord.Models.Channels.Channel;
+      begin
+         Discord.Cache.Find (Cache.all, 80_351_110_224_678_912, Found, User);
+         Assert
+           (Found,
+            "Message Create authors must be placed in the resource cache");
+         Discord.Cache.Find (Cache.all, 4_000, Found, Guild);
+         Assert (Found, "Guild Create must be placed in the resource cache");
+         Discord.Cache.Find (Cache.all, 123, Found, Channel);
+         Assert (Found, "Channel Create must be placed in the resource cache");
+         Assert
+           (Snapshot.Dispatch_Processed >= 6
+            and then Snapshot.Handler_Errors = 1
+            and then Snapshot.Cached_Users = 1
+            and then Snapshot.Cached_Guilds = 1
+            and then Snapshot.Cached_Channels = 1,
+            "Client metrics must combine dispatch and resource cache counters");
+      end;
 
       Discord.Client.Stop (Bot);
    end Run_Test;

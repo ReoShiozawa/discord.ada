@@ -157,21 +157,47 @@ package body Discord.Gateway.Dispatch is
       is
       begin
          if Event_Name = "MESSAGE_CREATE"
-           and then Handlers.Message /= null
          then
-            Handlers.Message.all
-              (Event_Name, Discord.Models.Messages.Decode (Data));
+            declare
+               Item : constant Discord.Models.Messages.Message :=
+                 Discord.Models.Messages.Decode (Data);
+            begin
+               Discord.Cache.Store (Cache.all, Item.Author);
+               if Handlers.Message /= null then
+                  Handlers.Message.all (Event_Name, Item);
+               end if;
+            end;
          elsif Event_Name in "GUILD_CREATE" | "GUILD_UPDATE" | "GUILD_DELETE"
-           and then Handlers.Guild /= null
          then
-            Handlers.Guild.all
-              (Event_Name, Discord.Models.Guilds.Decode (Data));
+            declare
+               Item : constant Discord.Models.Guilds.Guild :=
+                 Discord.Models.Guilds.Decode (Data);
+            begin
+               if Event_Name = "GUILD_DELETE" then
+                  Discord.Cache.Remove_Guild (Cache.all, Item.Id);
+               else
+                  Discord.Cache.Store (Cache.all, Item);
+               end if;
+               if Handlers.Guild /= null then
+                  Handlers.Guild.all (Event_Name, Item);
+               end if;
+            end;
          elsif Event_Name in
            "CHANNEL_CREATE" | "CHANNEL_UPDATE" | "CHANNEL_DELETE"
-           and then Handlers.Channel /= null
          then
-            Handlers.Channel.all
-              (Event_Name, Discord.Models.Channels.Decode (Data));
+            declare
+               Item : constant Discord.Models.Channels.Channel :=
+                 Discord.Models.Channels.Decode (Data);
+            begin
+               if Event_Name = "CHANNEL_DELETE" then
+                  Discord.Cache.Remove_Channel (Cache.all, Item.Id);
+               else
+                  Discord.Cache.Store (Cache.all, Item);
+               end if;
+               if Handlers.Channel /= null then
+                  Handlers.Channel.all (Event_Name, Item);
+               end if;
+            end;
          elsif Event_Name = "INTERACTION_CREATE"
            and then Handlers.Interaction /= null
          then
@@ -235,7 +261,8 @@ package body Discord.Gateway.Dispatch is
 
    procedure Configure
      (This         : in out Object;
-      Worker_Count : Positive := 2)
+      Worker_Count : Positive := 2;
+      Cache_Options : Discord.Cache.Options := (others => <>))
    is
    begin
       if This.Started then
@@ -245,6 +272,7 @@ package body Discord.Gateway.Dispatch is
          raise Constraint_Error with "too many Dispatch workers";
       end if;
       This.Worker_Count := Worker_Count;
+      Discord.Cache.Configure (This.Cache, Cache_Options);
    end Configure;
 
    procedure Start (This : in out Object) is
@@ -256,7 +284,8 @@ package body Discord.Gateway.Dispatch is
       for Index in 1 .. This.Worker_Count loop
          This.Workers (Index) := new Worker_Task
            (Queue    => This.Queue'Unchecked_Access,
-            Handlers => This.Handlers'Unchecked_Access);
+            Handlers => This.Handlers'Unchecked_Access,
+            Cache    => This.Cache'Unchecked_Access);
       end loop;
       This.Started := True;
    end Start;
@@ -373,6 +402,12 @@ package body Discord.Gateway.Dispatch is
      (This.Queue.Dropped_Count);
    function Handler_Error_Count (This : Object) return Natural is
      (This.Queue.Handler_Error_Count);
+
+   function Resource_Cache
+     (This : aliased in out Object)
+      return Cache_Access
+   is
+     (Cache_Access'(This.Cache'Unchecked_Access));
 
    overriding procedure Finalize (This : in out Object) is
    begin

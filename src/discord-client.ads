@@ -75,6 +75,25 @@ package Discord.Client is
      (Bot : aliased in out Client)
       return REST_Client_Access;
 
+   subtype Cache_Access is Discord.Gateway.Dispatch.Cache_Access;
+   function Resource_Cache
+     (Bot : aliased in out Client)
+      return Cache_Access;
+
+   type Metrics_Snapshot is record
+      Gateway_State       : Discord.Gateway.Session.Session_State :=
+        Discord.Gateway.Session.Stopped;
+      Gateway_Reconnects  : Natural := 0;
+      Dispatch_Processed  : Natural := 0;
+      Dispatch_Dropped    : Natural := 0;
+      Handler_Errors      : Natural := 0;
+      Cached_Users        : Natural := 0;
+      Cached_Guilds       : Natural := 0;
+      Cached_Channels     : Natural := 0;
+   end record;
+
+   function Metrics (Bot : in out Client) return Metrics_Snapshot;
+
    function Token_From_Environment
      (Variable : String := "DISCORD_BOT_TOKEN")
       return String;

@@ -22,13 +22,22 @@ Public APIs may still change during development.
 - Close-code policy and reconnect backoff
 - Bounded Dispatch queues, worker pools, typed handlers, and Raw handlers
 - High-level `Discord.Client` API
+- Chat Input / User / Message command declarations, groups, subcommands,
+  typed argument access, and a command router
+- Immediate, ephemeral, deferred, and follow-up Interaction responses, plus
+  original-response editing
+- Component/modal custom-ID routers with typed select values and modal text inputs
+- Autocomplete routing and payload builders for buttons, Select Menus, and modal text inputs
+- Bounded LRU User/Guild/Channel cache updated from Gateway Dispatch events
+- `Discord.Client.Metrics` snapshot for Gateway, Dispatch, and cache counters
 - Japanese and English OSS documentation and GitHub templates
 
 ### Known limitations
 
 - The public API is not stable
 - Gateway compression, sharding, and caching are not implemented
-- Command routing and high-level component/modal APIs are not implemented
+- Some Discord command option types, entity resolution, and component layout
+  validation remain limited
 - Windows has not been verified
 
 No formal release has been tagged yet.

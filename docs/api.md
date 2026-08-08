@@ -10,6 +10,9 @@
 | Package | 役割 |
 |---|---|
 | `Discord.Client` | transport、REST、Gateway、Dispatchをまとめる高レベルAPI |
+| `Discord.Cache` | 上限付きLRU User / Guild / Channel cache |
+| `Discord.Commands` | application command定義、型付き引数、router |
+| `Discord.Interactions` | interaction callback、defer、followup、original response編集 |
 | `Discord.REST` | HTTP client、認証、rate limit、error分類 |
 | `Discord.REST.*` | User、Channel、Message、Command、Interaction endpoint |
 | `Discord.Gateway.Session` | Gateway接続状態、heartbeat、resume、stop |
@@ -99,6 +102,26 @@ end;
 
 実際のSnowflakeは数値literalより`Discord.Types.Snowflakes.Parse`または
 `Image`を使うと境界が明確になります。
+
+## CommandsとInteractions
+
+`Discord.Commands.Chat_Input_Command`、`User_Command`、`Message_Command`で
+commandを定義します。`Value_Option`、`Subcommand_Option`、`Group_Option`を
+組み合わせ、`Register_Guild`で開発用Guildに一括登録できます。
+
+Gatewayの`On_Interaction` handler内で`Router.Dispatch`を呼び出すと、登録名に
+応じてhandlerへ`Invocation`が渡ります。`String_Argument_Of`、
+`Integer_Argument_Of`、`Boolean_Argument_Of`は値の欠落・型不一致・正常値を
+区別するため、不正引数を安全に処理できます。
+
+`Discord.Interactions.Reply`は即時応答、`Defer`はtype 5のdeferred応答、
+`Edit_Original`はdeferred後の更新、`Followup`は追加messageに使用します。
+`Reply_Invalid_Arguments`はephemeralな入力error応答です。componentとmodalは
+それぞれ`Component_Router`と`Modal_Router`へcustom IDを登録して配送します。
+`Selected_Values`と`Text_Input_Of`でpayloadを型付きに取得できます。autocomplete
+は`Autocomplete_Router`へcommand名を登録して配送します。`Button`、
+`String_Select`、`Text_Input_Component`、`Action_Row`でcomponent payloadを構築し、
+`Autocomplete`でtype 8の候補responseを返します。
 
 ## Error
 

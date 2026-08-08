@@ -2,7 +2,7 @@
 
 [English](status.en.md)
 
-最終更新: 2026-07-19
+最終更新: 2026-07-21
 
 ## 成熟度
 
@@ -23,6 +23,9 @@
 | Gateway session | Hello、Heartbeat/ACK、Identify、Ready、Resume、再接続 |
 | Dispatch | 256件queue、1〜8 worker、型付き/Raw handler、例外隔離 |
 | Client | Configure、Start、Run、Stop、handler登録、REST accessor |
+| Resource cache | thread-safe上限付きLRU User / Guild / Channel cache、Client accessor |
+| Metrics | Gateway状態・再接続、Dispatch、cacheの読み取り専用snapshot |
+| Commands / Interactions | command定義・group・subcommand、autocomplete、button/select/modal、型付き引数、router、応答編集 |
 | テスト | AUnit、HTTP/Gateway Mock、実Gateway Hello probe |
 
 ## 型付きGatewayイベント
@@ -38,10 +41,10 @@
 
 ## 未実装または限定対応
 
-- Command option/group、autocomplete、component、modalの高レベルmodel/router
+- 一部のDiscord command option型、entity解決、component layoutの高レベル検証は限定対応
 - Gateway compression
 - shardingとIdentify concurrency調停
-- resource cache
+- cacheはUser / Guild / Channelのみ。Message cache、entity解決、cache persistenceは未実装
 - audit logを含む完全なREST endpoint
 - Discord objectの全field
 - voice gateway
@@ -66,5 +69,5 @@ Semantic Versioningに従います。
 
 ## 次の開発境界
 
-次は設計書Phase 9のCommand/Interaction高レベルAPIです。その後cache、
-compression、sharding、公開API安定化へ進みます。
+設計書Phase 9のMVPは完了しました。次はPhase 10のcache、Gateway compression、
+shardingとIdentify concurrency調停へ進みます。

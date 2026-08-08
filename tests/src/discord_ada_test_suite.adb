@@ -1,4 +1,5 @@
 with AUnit.Simple_Test_Cases;
+with Discord_Ada_Commands_Test;
 with Discord_Ada_Client_Test;
 with Discord_Ada_Core_Test;
 with Discord_Ada_Gateway_Test;
@@ -21,6 +22,9 @@ package body Discord_Ada_Test_Suite is
       Result.Add_Test
         (AUnit.Simple_Test_Cases.Test_Case_Access'
            (new Discord_Ada_Client_Test.Test));
+      Result.Add_Test
+        (AUnit.Simple_Test_Cases.Test_Case_Access'
+           (new Discord_Ada_Commands_Test.Test));
       return Result;
    end Suite;
 end Discord_Ada_Test_Suite;

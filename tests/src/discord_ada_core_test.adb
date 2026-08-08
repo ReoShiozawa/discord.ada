@@ -3,11 +3,13 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
+with Discord.Cache;
 with Discord.Errors;
 with Discord.Gateway.Intents;
 with Discord.JSON;
 with Discord.JSON.Encode;
 with Discord.Models.Channels;
+with Discord.Models.Guilds;
 with Discord.Models.Messages;
 with Discord.Models.Users;
 with Discord.Types.Optional;
@@ -181,6 +183,56 @@ package body Discord_Ada_Core_Test is
          Assert
            (not Discord.JSON.Has_Field (Object, "missing"),
             "JSON encoding must omit Missing values");
+      end;
+
+      declare
+         Cache : Discord.Cache.Object;
+         Found : Boolean;
+         Cached_User : Discord.Models.Users.User;
+         Cached_Guild : Discord.Models.Guilds.Guild;
+         Cached_Channel : Discord.Models.Channels.Channel;
+         Second_User : constant Discord.Models.Users.User :=
+           Discord.Models.Users.Decode
+             ("{""id"":""2"",""username"":""Another"","
+              & """discriminator"":""0"",""global_name"":null,"
+              & """avatar"":null}");
+         Guild : constant Discord.Models.Guilds.Guild :=
+           Discord.Models.Guilds.Decode
+             ("{""id"":""77"",""name"":""Cache Guild""}");
+      begin
+         Discord.Cache.Configure
+           (Cache,
+            (User_Capacity    => 1,
+             Guild_Capacity   => 1,
+             Channel_Capacity => 1));
+         Discord.Cache.Store (Cache, User_Data);
+         Discord.Cache.Store (Cache, Second_User);
+         Discord.Cache.Find (Cache, User_Data.Id, Found, Cached_User);
+         Assert
+           (not Found and then Discord.Cache.User_Count (Cache) = 1,
+            "a full user cache must evict its least recently used entry");
+         Discord.Cache.Find (Cache, Second_User.Id, Found, Cached_User);
+         Assert
+           (Found and then Cached_User.Id = Second_User.Id,
+            "the most recently stored user must remain cached");
+
+         Discord.Cache.Store (Cache, Guild);
+         Discord.Cache.Find (Cache, Guild.Id, Found, Cached_Guild);
+         Assert
+           (Found and then Cached_Guild.Id = Guild.Id,
+            "Guild cache lookups must return the stored Guild");
+         Discord.Cache.Remove_Guild (Cache, Guild.Id);
+         Discord.Cache.Find (Cache, Guild.Id, Found, Cached_Guild);
+         Assert (not Found, "Guild delete must invalidate the cached Guild");
+
+         Discord.Cache.Store (Cache, Channel_Data);
+         Discord.Cache.Find (Cache, Channel_Data.Id, Found, Cached_Channel);
+         Assert
+           (Found and then Cached_Channel.Id = Channel_Data.Id,
+            "Channel cache lookups must return the stored Channel");
+         Discord.Cache.Remove_Channel (Cache, Channel_Data.Id);
+         Discord.Cache.Find (Cache, Channel_Data.Id, Found, Cached_Channel);
+         Assert (not Found, "Channel delete must invalidate the cache entry");
       end;
 
       declare

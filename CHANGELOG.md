@@ -22,13 +22,19 @@
 - close code方針と再接続backoff
 - 有界Dispatch queue、worker pool、型付き/Raw handler
 - 高レベル`Discord.Client` API
+- Chat Input / User / Message Commandの宣言、group・subcommand、型付き引数取得、command router
+- 即時・ephemeral・deferred・followup Interaction応答と、original response編集
+- component / modal custom ID router、Select値とmodal text inputの型付き取得
+- autocomplete router、button / Select Menu / modal text inputのpayload builder
+- Gateway Dispatch連動の上限付きLRU User / Guild / Channel cache
+- Gateway / Dispatch / cache counterをまとめた`Discord.Client.Metrics`
 - 日英のOSS公開文書とGitHub運用template
 
 ### 既知の制約
 
 - 公開APIは未安定
 - Gateway compression、sharding、cacheは未実装
-- Command routerとcomponent/modalの高レベルAPIは未実装
+- 一部のDiscord command option型、entity解決、component layout検証は限定対応
 - Windowsは未検証
 
 正式なrelease tagはまだありません。

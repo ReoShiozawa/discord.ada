@@ -1,4 +1,5 @@
 with Ada.Environment_Variables;
+with Discord.Cache;
 with Discord.Errors;
 with Discord.Gateway.Event_Sinks;
 
@@ -246,6 +247,31 @@ package body Discord.Client is
       return REST_Client_Access
    is
      (REST_Client_Access'(Bot.REST_Client'Unchecked_Access));
+
+   function Resource_Cache
+     (Bot : aliased in out Client)
+      return Cache_Access
+   is
+     (Discord.Gateway.Dispatch.Resource_Cache (Bot.Dispatcher));
+
+   function Metrics (Bot : in out Client) return Metrics_Snapshot is
+      Cache : constant Discord.Gateway.Dispatch.Cache_Access :=
+        Discord.Gateway.Dispatch.Resource_Cache (Bot.Dispatcher);
+   begin
+      return
+        (Gateway_State      => Discord.Gateway.Session.State (Bot.Gateway),
+         Gateway_Reconnects =>
+           Discord.Gateway.Session.Reconnect_Count (Bot.Gateway),
+         Dispatch_Processed =>
+           Discord.Gateway.Dispatch.Processed_Count (Bot.Dispatcher),
+         Dispatch_Dropped   =>
+           Discord.Gateway.Dispatch.Dropped_Count (Bot.Dispatcher),
+         Handler_Errors     =>
+           Discord.Gateway.Dispatch.Handler_Error_Count (Bot.Dispatcher),
+         Cached_Users       => Discord.Cache.User_Count (Cache.all),
+         Cached_Guilds      => Discord.Cache.Guild_Count (Cache.all),
+         Cached_Channels    => Discord.Cache.Channel_Count (Cache.all));
+   end Metrics;
 
    function Token_From_Environment
      (Variable : String := "DISCORD_BOT_TOKEN")

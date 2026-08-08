@@ -1,5 +1,6 @@
 with Ada.Finalization;
 with Ada.Strings.Unbounded;
+with Discord.Cache;
 with Discord.Gateway.Event_Sinks;
 with Discord.JSON;
 with Discord.Models.Channels;
@@ -45,7 +46,8 @@ package Discord.Gateway.Dispatch is
 
    procedure Configure
      (This         : in out Object;
-      Worker_Count : Positive := 2);
+      Worker_Count : Positive := 2;
+      Cache_Options : Discord.Cache.Options := (others => <>));
    procedure Start (This : in out Object);
    procedure Stop (This : in out Object);
 
@@ -86,6 +88,9 @@ package Discord.Gateway.Dispatch is
    function Processed_Count (This : Object) return Natural;
    function Dropped_Count (This : Object) return Natural;
    function Handler_Error_Count (This : Object) return Natural;
+
+   type Cache_Access is access all Discord.Cache.Object;
+   function Resource_Cache (This : aliased in out Object) return Cache_Access;
 
 private
    Queue_Capacity : constant := 256;
@@ -152,7 +157,8 @@ private
 
    task type Worker_Task
      (Queue    : not null access Work_Queue;
-      Handlers : not null access Handler_Registry);
+      Handlers : not null access Handler_Registry;
+      Cache    : not null access Discord.Cache.Object);
    type Worker_Access is access Worker_Task;
    type Worker_Array is
      array (Positive range 1 .. Maximum_Workers) of Worker_Access;
@@ -163,6 +169,7 @@ private
    with record
       Queue        : aliased Work_Queue;
       Handlers     : aliased Handler_Registry;
+      Cache        : aliased Discord.Cache.Object;
       Workers      : Worker_Array := [others => null];
       Worker_Count : Positive := 2;
       Started      : Boolean := False;

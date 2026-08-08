@@ -10,6 +10,9 @@ in `src/*.ads` are authoritative.
 | Package | Responsibility |
 |---|---|
 | `Discord.Client` | High-level transport, REST, Gateway, and Dispatch API |
+| `Discord.Cache` | Bounded LRU User/Guild/Channel cache |
+| `Discord.Commands` | Application command definitions, typed arguments, router |
+| `Discord.Interactions` | Interaction callbacks, defer, follow-ups, original-response editing |
 | `Discord.REST` | HTTP client, auth, rate limits, error classification |
 | `Discord.REST.*` | User, Channel, Message, Command, Interaction endpoints |
 | `Discord.Gateway.Session` | Connection state, heartbeat, resume, shutdown |
@@ -90,6 +93,28 @@ end;
 ```
 
 Use `Discord.Types.Snowflakes.Parse` and `Image` at text boundaries.
+
+## Commands and Interactions
+
+Define commands with `Discord.Commands.Chat_Input_Command`, `User_Command`,
+and `Message_Command`. Combine `Value_Option`, `Subcommand_Option`, and
+`Group_Option`, then bulk-register a development guild through
+`Register_Guild`.
+
+Call `Router.Dispatch` from a Gateway `On_Interaction` handler to receive an
+`Invocation` in the handler registered for that command name.
+`String_Argument_Of`, `Integer_Argument_Of`, and `Boolean_Argument_Of`
+distinguish absent values, type mismatches, and valid values.
+
+Use `Discord.Interactions.Reply` for an immediate callback, `Defer` for a
+type-5 deferred callback, `Edit_Original` to update deferred work, and
+`Followup` for further messages. `Reply_Invalid_Arguments` is an ephemeral
+input-error response. Register custom IDs on `Component_Router` and
+`Modal_Router` for dispatch; use `Selected_Values` and `Text_Input_Of` to read
+their payloads. Register command names on `Autocomplete_Router` for
+autocomplete dispatch. `Button`, `String_Select`, `Text_Input_Component`, and
+`Action_Row` build component payloads; `Autocomplete` sends a type-8 choice
+response.
 
 ## Errors
 
